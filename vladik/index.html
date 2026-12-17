@@ -1,0 +1,222 @@
+<title>Владик приедет в Винницу?</title>
+<meta name="claude:search" content="Шуточная страничка с вопросом, приедет ли Владик в Винницу. Кнопка Нет убегает от курсора и пальца, после двух попыток появляется подсказка нажать Да. После Да открывается выбор даты и времени встречи с готовым сообщением, которое можно скопировать и отправить.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Unbounded:wght@600;700&display=swap">
+<style>
+  /* Layout: one centered stack. Question and buttons first, then the answer with a date and time picker, then the agreed slot with a copyable message */
+  :root {
+    --bg: #eaf0f7;
+    --fg: #14213a;
+    --muted: #5a6a86;
+    --accent: #2f6df6;
+    --accent-fg: #ffffff;
+    --no-bg: #ffffff;
+    --no-fg: #14213a;
+    --no-line: #c3cfe2;
+    --font-display: "Unbounded", "Arial Black", system-ui, sans-serif;
+    --font-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0f1626; --fg: #eef3fc; --muted: #93a3c1; --accent: #5b8cff;
+      --accent-fg: #0b1220; --no-bg: #1a2338; --no-fg: #eef3fc; --no-line: #2e3b57;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0f1626; --fg: #eef3fc; --muted: #93a3c1; --accent: #5b8cff;
+    --accent-fg: #0b1220; --no-bg: #1a2338; --no-fg: #eef3fc; --no-line: #2e3b57;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { height: 100%; }
+  body {
+    min-height: 100%;
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-body);
+    padding-block: 24px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+    display: flex;
+    overflow-x: hidden;
+  }
+  main { width: 100%; max-width: 34rem; margin: auto; text-align: center; display: flex; flex-direction: column; gap: 2.25rem; align-items: center; }
+  section { display: flex; flex-direction: column; gap: 1.75rem; align-items: center; width: 100%; }
+  section[hidden] { display: none; }
+  .label { font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  h1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.9rem, 8vw, 3rem);
+    line-height: 1.15;
+    margin: 0;
+    text-wrap: balance;
+  }
+  .buttons { display: flex; gap: 1rem; justify-content: center; align-items: center; min-height: 3.6rem; flex-wrap: wrap; }
+  button {
+    font: inherit; font-weight: 700; font-size: 1.15rem;
+    padding: .95rem 2.4rem; border-radius: 999px; cursor: pointer;
+    border: 2px solid transparent; touch-action: manipulation;
+  }
+  button:focus-visible, input:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+  .primary { background: var(--accent); color: var(--accent-fg); }
+  .primary:hover { filter: brightness(1.08); }
+  .secondary { background: var(--no-bg); color: var(--no-fg); border-color: var(--no-line); }
+  #no { transition: left .22s ease, top .22s ease; }
+  #no.runaway { position: fixed; z-index: 5; }
+  .hint { min-height: 1.6rem; margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--accent); }
+  .answer { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.7rem, 7vw, 2.6rem); line-height: 1.2; margin: 0; text-wrap: balance; }
+  .fields { display: flex; gap: 1rem; width: 100%; justify-content: center; flex-wrap: wrap; }
+  .field { display: flex; flex-direction: column; gap: .4rem; text-align: left; flex: 1 1 11rem; min-width: 0; max-width: 15rem; }
+  .field label { font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  input[type="date"], input[type="time"] {
+    font: inherit; font-size: 1.15rem; font-weight: 600; width: 100%;
+    padding: .8rem 1rem; border-radius: 14px;
+    border: 2px solid var(--no-line); background: var(--no-bg); color: var(--fg);
+  }
+  .slot { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.3rem, 5.5vw, 1.9rem); line-height: 1.25; margin: 0; text-wrap: balance; }
+  .message {
+    width: 100%; margin: 0; padding: 1rem 1.1rem; border-radius: 14px;
+    border: 2px dashed var(--no-line); background: var(--no-bg);
+    font-size: 1.05rem; line-height: 1.5; text-align: left; user-select: all; overflow-wrap: anywhere;
+  }
+  .status { min-height: 1.4rem; margin: 0; font-size: .95rem; color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { #no { transition: none; } }
+</style>
+
+<main>
+  <section id="ask">
+    <span class="label">Важный вопрос</span>
+    <h1>Владик приедет в Винницу?</h1>
+    <div class="buttons">
+      <button id="yes" class="primary" type="button">Да</button>
+      <button id="no" class="secondary" type="button">Нет</button>
+    </div>
+    <p class="hint" id="hint" aria-live="polite"></p>
+  </section>
+
+  <section id="pick" hidden>
+    <p class="answer">Я знал братик, жду</p>
+    <span class="label">Когда встречаемся?</span>
+    <div class="fields">
+      <div class="field">
+        <label for="date">Дата</label>
+        <input id="date" type="date">
+      </div>
+      <div class="field">
+        <label for="time">Время</label>
+        <input id="time" type="time" value="18:00">
+      </div>
+    </div>
+    <div class="buttons">
+      <button id="confirm" class="primary" type="button">Назначить встречу</button>
+    </div>
+    <p class="status" id="pickStatus" aria-live="polite"></p>
+  </section>
+
+  <section id="done" hidden>
+    <span class="label">Договорились</span>
+    <p class="slot" id="slot"></p>
+    <p class="message" id="message"></p>
+    <div class="buttons">
+      <button id="copy" class="primary" type="button">Скопировать сообщение</button>
+      <button id="change" class="secondary" type="button">Изменить</button>
+    </div>
+    <p class="status" id="copyStatus" aria-live="polite"></p>
+  </section>
+</main>
+
+<script>
+  (function () {
+    var $ = function (id) { return document.getElementById(id); };
+    var yes = $('yes'), no = $('no'), hint = $('hint');
+    var ask = $('ask'), pick = $('pick'), done = $('done');
+    var dateEl = $('date'), timeEl = $('time');
+    var attempts = 0;
+
+    /* Убегающая кнопка */
+    function dodge() {
+      attempts += 1;
+      no.classList.add('runaway');
+      var w = no.offsetWidth, h = no.offsetHeight, m = 12;
+      var maxX = Math.max(m, window.innerWidth - w - m);
+      var maxY = Math.max(m, window.innerHeight - h - m);
+      var rect = no.getBoundingClientRect();
+      var x, y, tries = 0;
+      do {
+        x = m + Math.random() * (maxX - m);
+        y = m + Math.random() * (maxY - m);
+        tries += 1;
+      } while (tries < 20 && Math.hypot(x - rect.left, y - rect.top) < 120);
+      no.style.left = x + 'px';
+      no.style.top = y + 'px';
+      if (attempts >= 2) hint.textContent = 'Та нажми уже Да';
+    }
+    no.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') dodge(); });
+    no.addEventListener('pointerdown', function (e) { if (e.pointerType !== 'mouse') { e.preventDefault(); dodge(); } });
+    no.addEventListener('click', function (e) { e.preventDefault(); if (e.detail === 0) dodge(); });
+
+    /* Дата по умолчанию: завтра */
+    function pad(n) { return (n < 10 ? '0' : '') + n; }
+    function iso(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+    var today = new Date();
+    var tomorrow = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1);
+    dateEl.min = iso(today);
+    dateEl.value = iso(tomorrow);
+
+    yes.addEventListener('click', function () {
+      ask.hidden = true;
+      no.style.display = 'none';
+      pick.hidden = false;
+    });
+
+    /* Подтверждение встречи */
+    var messageText = '';
+    $('confirm').addEventListener('click', function () {
+      var status = $('pickStatus');
+      if (!dateEl.value || !timeEl.value) {
+        status.textContent = 'Выбери и дату, и время.';
+        return;
+      }
+      status.textContent = '';
+      var p = dateEl.value.split('-');
+      var d = new Date(+p[0], +p[1] - 1, +p[2]);
+      var dayText = d.toLocaleDateString('ru-RU', { weekday: 'long', day: 'numeric', month: 'long' });
+      var slotText = dayText + ', ' + timeEl.value;
+      $('slot').textContent = slotText;
+      messageText = 'Договорились! Приезжаю в Винницу: ' + slotText + '.';
+      $('message').textContent = messageText;
+      $('copyStatus').textContent = '';
+      pick.hidden = true;
+      done.hidden = false;
+    });
+
+    $('change').addEventListener('click', function () {
+      done.hidden = true;
+      pick.hidden = false;
+    });
+
+    /* Копирование сообщения */
+    function selectMessage() {
+      var r = document.createRange();
+      r.selectNodeContents($('message'));
+      var s = window.getSelection();
+      s.removeAllRanges();
+      s.addRange(r);
+    }
+    $('copy').addEventListener('click', function () {
+      var status = $('copyStatus');
+      var fail = function () {
+        selectMessage();
+        status.textContent = 'Текст выделен, скопируй его вручную и отправь.';
+      };
+      try {
+        navigator.clipboard.writeText(messageText).then(function () {
+          status.textContent = 'Скопировано. Теперь отправь это сообщение в чат.';
+        }, fail);
+      } catch (e) { fail(); }
+    });
+  })();
+</script>
